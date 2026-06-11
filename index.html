@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel FFH4X Estilo Uriel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: transparent !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Círculo do FOV Real (Cresce centralizado na tela por trás do painel) */
+        .fov-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0px;
+            height: 0px;
+            border: 2px dashed #8a2be2;
+            border-radius: 50%;
+            transition: width 0.05s, height 0.05s;
+            background-color: rgba(138, 43, 226, 0.03);
+            pointer-events: none;
+            z-index: 1;
+            display: none; /* Começa oculto até ativar o checkbox */
+        }
+
+        /* Container Principal do Painel */
+        .panel-container {
+            width: 340px;
+            background-color: #1a1a1a;
+            border: 2px solid #8a2be2;
+            border-radius: 8px;
+            box-shadow: 0px 0px 20px rgba(138, 43, 226, 0.5);
+            overflow: hidden;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Barra de Título */
+        .panel-header {
+            background-color: #8a2be2;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .panel-header .close-btn {
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+        }
+
+        /* Sistema de Abas */
+        .panel-tabs {
+            display: flex;
+            background-color: #111;
+            border-bottom: 1px solid #333;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background-color: #252525;
+            border-bottom: 2px solid #8a2be2;
+        }
+
+        /* Conteúdo das Abas */
+        .panel-content {
+            padding: 15px;
+            min-height: 310px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Checkbox Customizado */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .checkbox-container input {
+            display: none;
+        }
+
+        .checkmark {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #555;
+            border-radius: 4px;
+            margin-right: 10px;
+            display: inline-block;
+            position: relative;
+            background-color: #222;
+        }
+
+        .checkbox-container input:checked + .checkmark {
+            background-color: #8a2be2;
+            border-color: #8a2be2;
+        }
+
+        .checkbox-container input:checked + .checkmark:after {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 1px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Sliders */
+        .slider-group {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 12px;
+            color: #bbb;
+            margin-bottom: 5px;
+        }
+
+        .slider {
+            width: 100%;
+            -webkit-appearance: none;
+            background: #333;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #8a2be2;
+            cursor: pointer;
+        }
+
+        /* Select / Dropdown */
+        .select-group {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .dropdown {
+            width: 100%;
+            background-color: #222;
+            color: white;
+            border: 1px solid #444;
+            padding: 8px;
+            border-radius: 4px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        /* Rádio */
+        .radio-title {
+            font-size: 12px;
+            color: #bbb;
+            margin-bottom: 6px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .radio-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .radio-container input {
+            display: none;
+        }
+
+        .radiomark {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #555;
+            border-radius: 50%;
+            margin-right: 6px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .radio-container input:checked + .radiomark {
+            border-color: #8a2be2;
+            background-color: #8a2be2;
+        }
+
+        .panel-footer {
+            text-align: center;
+            font-size: 11px;
+            color: #555;
+            padding: 8px;
+            background-color: #151515;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Círculo FOV reposicionado para Tela Cheia -->
+<div id="circuloFov" class="fov-circle"></div>
+
+<div class="panel-container">
+    <div class="panel-header">
+        <span>@Uriel.wq 1.118.x</span>
+        <!-- Botão X configurado para interagir com o Android nativo -->
+        <button class="close-btn" onclick="minimizarParaBolaNativa()">X</button>
+    </div>
+
+    <div class="panel-tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'aimbot')">🎯 AIMBOT</button>
+        <button class="tab-btn" onclick="openTab(event, 'visual')">👁️ ESP</button>
+        <button class="tab-btn" onclick="openTab(event, 'usuario')">👤 USUÁRIO</button>
+    </div>
+
+    <div class="panel-content">
+        
+        <!-- ABA: AIMBOT -->
+        <div id="aimbot" class="tab-content active">
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="ativarAimbot">
+                    <span class="checkmark"></span>
+                    Ativar Aimbot
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <!-- Evento onchange adicionado para monitorar a trava do FOV -->
+                    <input type="checkbox" id="ativarFov" onchange="verificarEstadoFov()">
+                    <span class="checkmark"></span>
+                    Ativar Fov
+                </label>
+            </div>
+
+            <div class="form-group slider-group">
+                <div class="slider-label">
+                    <span>Regular Aimfov</span>
+                    <span id="fovValue">0</span>
+                </div>
+                <!-- Ajustado alcance para o máximo de 360 graus -->
+                <input type="range" min="0" max="360" value="0" class="slider" id="fovSlider" oninput="atualizarFovVisual(this.value)">
+            </div>
+
+            <!-- Menu de Seleção de Alvo (Cabeça/Peito) -->
+            <div class="form-group select-group" style="margin-top: 15px;">
+                <label style="font-size: 12px; color: #bbb; margin-bottom: 5px;">Target</label>
+                <select class="dropdown">
+                    <option value="cabeca">Cabeça</option>
+                    <option value="peito">Peito</option>
+                </select>
+            </div>
+
+            <!-- Botões de Tipo de Aimbot -->
+            <div class="radio-title" style="margin-top: 12px;">Tipo de Aimbot</div>
+            <div class="radio-group">
+                <label class="radio-container">
+                    <input type="radio" name="tipoAimbot" checked>
+                    <span class="radiomark"></span>
+                    Ao Atirar
+                </label>
+                <label class="radio-container">
+                    <input type="radio" name="tipoAimbot">
+                    <span class="radiomark"></span>
+                    Ao Olhar
+                </label>
+            </div>
+        </div>
+
+        <!-- ABA: VISUAL -->
+        <div id="visual" class="tab-content">
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    ESP Linha
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    ESP Quadrado
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    ESP Vida
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    ESP Nome
+                </label>
+            </div>
+        </div>
+
+        <!-- ABA: USUÁRIO -->
+        <div id="usuario" class="tab-content">
+            <div class="form-group">
+                <label class="checkbox-container">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    <span style="color: #00ff7f; font-weight: bold;">Ativar Anti-Ban</span>
+                </label>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="panel-footer">
+        PAINEL DO URIEL v1.0 • FFH4X STYLE
+    </div>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove("active");
+        }
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    function verificarEstadoFov() {
+        var caixaFovAtiva = document.getElementById('ativarFov').checked;
+        if (!caixaFovAtiva) {
+            document.getElementById('fovSlider').value = 0;
+            document.getElementById('fovValue').innerText = 0;
+            var circulo = document.getElementById('circuloFov');
+            circulo.style.width = '0px';
+            circulo.style.height = '0px';
+            circulo.style.display = 'none';
+        }
+    }
+
+    function atualizarFovVisual(valor) {
+        var caixaFovAtiva = document.getElementById('ativarFov').checked;
+        var circulo = document.getElementById('circuloFov');
+        
+        // Se a caixinha estiver desligada, impede que o slider saia do zero
+        if (!caixaFovAtiva) {
+            document.getElementById('fovSlider').value = 0;
+            document.getElementById('fovValue').innerText = 0;
+            circulo.style.width = '0px';
+            circulo.style.height = '0px';
+            return;
+        }
+
+        circulo.style.display = 'block';
+        document.getElementById('fovValue').innerText = valor;
+        
+        // Ao atingir o ápice do slider (360), o círculo engloba todo o visor
+        if (parseInt(valor) >= 360) {
+            circulo.style.width = '250vw';
+            circulo.style.height = '250vh';
+        } else {
+            // Multiplicador balanceado para expansão nítida
+            var tamanhoCalculado = valor * 2.8;
+            circulo.style.width = tamanhoCalculado + 'px';
+            circulo.style.height = tamanhoCalculado + 'px';
+        }
+    }
+
+    function minimizarParaBolaNativa() {
+        if (window.AndroidInterface) {
+            window.AndroidInterface.minimizarParaBola();
+        } else {
+            alert("Painel Minimizado (Simulação)");
+        }
+    }
+</script>
+
+</body>
+</html>
